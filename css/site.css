@@ -89,8 +89,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;text-wr
 .item.xl{grid-column:span 6;display:grid;grid-template-columns:1.9fr 1fr;gap:clamp(20px,3vw,48px);align-items:end}
 .item.m{grid-column:span 3}.item.s{grid-column:span 2}
 .shot{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#ddd}
-.shot img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.16,1,.3,1)}
-@media(hover:hover){.item:hover .shot img{transform:scale(1.025)}}
+.shot img{width:100%;height:100%;object-fit:cover}
 .item h3{font-size:clamp(30px,3vw,42px);line-height:1.05;margin-top:18px}
 .item.xl h3{font-size:clamp(40px,5vw,72px);margin-top:0}
 .item.s h3{font-size:30px}
@@ -159,6 +158,25 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;text-wr
 .tbl th{color:var(--soft);font-weight:500}
 .tbl .chosen td{background:#E4E9FB}.tbl .chosen td:first-child{padding-left:12px;font-weight:600}
 
+/* motion: each thing settles once as it is reached, then stays still */
+.js .rv{opacity:0;transform:translateY(26px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .7s var(--d,0s),transform .9s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.js .wipe{clip-path:inset(12% 5% 12% 5% round 26px)}
+.js .wipe img{transform:scale(1.14)}
+.js .wipe.in{clip-path:inset(0 round 16px);transition:clip-path 1s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.js .wipe.in img{transform:none;transition:transform 1.3s cubic-bezier(.16,1,.3,1) var(--d,0s)}
+.nav nav a{transition:background .3s,color .3s}
+.nav nav a[aria-current]{background:var(--ink);color:#fff}
+.links a,.contact p a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(50% + 11px)/100% 1.5px no-repeat;transition:background-size .35s cubic-bezier(.16,1,.3,1)}
+.contact p a{background-position:0 100%}
+@media(hover:hover){
+ .links a:hover,.contact p a:hover{background-size:0 1.5px;background-position-x:100%}
+ .wipe.in:hover img,.item:hover .wipe.in img{transform:scale(1.03);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+ .face img{transition:transform .7s cubic-bezier(.16,1,.3,1)}.face:hover img{transform:scale(1.04)}
+}
+.case:not([hidden]) .cover img{animation:settle 1.1s cubic-bezier(.16,1,.3,1)}
+@keyframes settle{from{transform:scale(1.1)}}
+
 @media(max-width:900px){
  .item.s,.item.m{grid-column:span 3}
  .item.xl{display:block}.item.xl h3{margin-top:18px}
@@ -189,6 +207,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;text-wr
  html{scroll-behavior:auto}
  *,*::before,*::after{animation:none!important;transition:none!important}
  .stage{height:100vh;height:100svh}.sort{display:none}
+ .js .rv,.js .wipe,.js .wipe img{opacity:1;transform:none;clip-path:none}.thread path{stroke-dashoffset:0}
 }
 #caseTitle:focus{outline:none}
 /* short and narrow windows */

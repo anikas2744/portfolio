@@ -44,6 +44,7 @@
     box.hidden = false; box.scrollTop = 0; document.body.classList.add('locked');
     document.title = m.title + ' · Anika Sinha';
     $('#caseTitle').focus({ preventScroll: true });
+    if (!calm) { var cw = watcher(box); each('.slide', body, function (s) { s.classList.add('rv'); cw.observe(s); }); }
   }
   function hide() {
     if (box.hidden) return;
@@ -84,6 +85,42 @@
       $('#steps').dataset.show = b.dataset.c;
     };
   });
+
+  /* ---------- gentle motion on the rest of the page ---------- */
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function each(sel, root, f) { Array.prototype.forEach.call((root || document).querySelectorAll(sel), f); }
+  function countUp(dt) {
+    var full = dt.textContent, n = +full.replace(/\D/g, ''), tail = full.replace(/[\d,]/g, ''), t0 = 0;
+    dt.style.minWidth = dt.offsetWidth + 'px';
+    requestAnimationFrame(function step(now) {
+      t0 = t0 || now; var t = Math.min(1, (now - t0) / 1100), v = Math.round(n * (1 - Math.pow(1 - t, 3)));
+      dt.textContent = t < 1 ? v.toLocaleString('en-US') + tail : full;
+      if (t < 1) requestAnimationFrame(step);
+    });
+  }
+  function watcher(root) {
+    return new IntersectionObserver(function (es, o) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        o.unobserve(e.target); e.target.classList.add('in');
+        var dt = e.target.parentNode.classList.contains('facts') && e.target.querySelector('dt'); if (dt) countUp(dt);
+      });
+    }, { root: root || null, rootMargin: '0px 0px -8% 0px', threshold: .08 });
+  }
+  if (!calm) {
+    var w = watcher();
+    each('.process-top h2, .tabs, .step, .work > h2, .item > div:last-child, .about > h2, .about-body p, .facts > div, .contact h2, .contact p', 0, function (el) {
+      var kin = el.classList.contains('step') || el.parentNode.classList.contains('facts') ? [].indexOf.call(el.parentNode.querySelectorAll(':scope > div'), el) : 0;
+      el.classList.add('rv'); el.style.setProperty('--d', kin * .08 + 's'); w.observe(el);
+    });
+    each('.item .shot', 0, function (el) { el.classList.add('wipe'); w.observe(el); });
+  }
+  /* the menu marks the section on screen */
+  var links = {}; each('.nav nav a[href^="#"]', 0, function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  var spy = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { var a = links[e.target.id]; if (a) { if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } });
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  each('#process, #work, #about', 0, function (s) { spy.observe(s); });
 
   /* ---------- opening ribbon ----------
      16 flat cards, moved only with transform and opacity.
